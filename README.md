@@ -5,7 +5,7 @@ preview it locally and upload it to their own webspace – no technical knowledg
 
 ![Overview of a website in the Website Manager: local and online version, stored access and the next step](docs/images/overview.png)
 
-> Version 0.7.1 (online update, progress display and cancel, bundled PHP/rclone). Changes: [CHANGELOG.md](CHANGELOG.md) ·
+> Version 0.8.0 (online update on all systems, progress display and cancel, bundled PHP/rclone). Changes: [CHANGELOG.md](CHANGELOG.md) ·
 > Architecture: [docs/architecture.md](docs/architecture.md) · Spike report: [docs/spike/phase-0.md](docs/spike/phase-0.md).
 
 ## Download
