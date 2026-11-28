@@ -22,8 +22,8 @@ REPOSITORY = "MrMarteng/website_manager"
 
 NOTICE = """> **Unsigned installers.** Windows SmartScreen shows "Windows protected your PC" →
 > **More info → Run anyway**; on macOS open the app with right-click → **Open** or allow it under
-> System Settings → Privacy & Security. Installed on Windows or as AppImage, the app updates
-> itself from here on. Verify downloads with `SHA256SUMS`.
+> System Settings → Privacy & Security (Open Anyway). Installed apps update themselves (on macOS
+> and with the Debian package from versions after 0.7.1). Verify downloads with `SHA256SUMS`.
 """
 
 # Updater platforms: key in latest.json → (released file name pattern, glob of its signature).
@@ -33,11 +33,16 @@ UPDATER = {
     "windows-x86_64-msi": ("website-manager_{v}_windows_x64.msi", "bundle/msi/*.msi.sig"),
     "windows-x86_64": ("website-manager_{v}_windows_x64-setup.exe", "bundle/nsis/*-setup.exe.sig"),
     "linux-x86_64-appimage": ("website-manager_{v}_linux_x64.AppImage", "bundle/appimage/*.AppImage.sig"),
+    "linux-x86_64-deb": ("website-manager_{v}_linux_amd64.deb", "bundle/deb/*.deb.sig"),
+    "darwin-aarch64-app": ("website-manager_{v}_macos_arm64.app.tar.gz", "bundle/macos/*.app.tar.gz.sig"),
+    "darwin-aarch64": ("website-manager_{v}_macos_arm64.app.tar.gz", "bundle/macos/*.app.tar.gz.sig"),
     "linux-x86_64": ("website-manager_{v}_linux_x64.AppImage", "bundle/appimage/*.AppImage.sig"),
 }
 
-# (artifact folder prefix, glob inside the artifact, file name pattern, executable)
+# (artifact folder prefix, glob inside the artifact, file name pattern, executable; None = optional)
 FILES = [
+    # Update archive of the macOS app; only built with the update key (createUpdaterArtifacts).
+    ("website-manager-macOS-", "bundle/macos/*.app.tar.gz", "website-manager_{v}_macos_arm64.app.tar.gz", None),
     ("website-manager-Windows-", "bundle/msi/*.msi", "website-manager_{v}_windows_x64.msi", False),
     ("website-manager-Windows-", "bundle/nsis/*-setup.exe", "website-manager_{v}_windows_x64-setup.exe", False),
     ("website-manager-Windows-", "website-manager.exe", "website-manager-cli_{v}_windows_x64.exe", False),
@@ -140,6 +145,8 @@ def collect(tag: str, source: str, target: str) -> None:
         if len(folders) != 1:
             fail(f"expected one artifact {prefix}*, found {len(folders)}")
         matches = sorted(folders[0].glob(pattern))
+        if executable is None and not matches:
+            continue  # optional file (only with updater signing)
         if len(matches) != 1:
             fail(f"expected one file {pattern} in {folders[0].name}, found {len(matches)}")
         destination = target_dir / name.format(v=version)

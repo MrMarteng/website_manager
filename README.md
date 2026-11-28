@@ -15,8 +15,10 @@ Installers for Windows, macOS and Linux are attached to the
 notes in each release. Verify downloads with `SHA256SUMS`.
 
 From version 0.7.0 the app looks for new versions at start (can be switched off under
-"Program"). On Windows and as AppImage it updates itself after a confirmation; the update's
-signature is checked first. On macOS and with the Debian package it links to the download.
+"Program") and updates itself after a confirmation, on Windows, macOS and Linux (AppImage and
+Debian package; the Debian package asks for the administrator password). The update's signature
+is checked first. Versions up to 0.7.1 on macOS or as Debian package still link to the download
+page instead.
 
 ## How it works
 

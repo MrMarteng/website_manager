@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The online update now also installs itself on macOS and with the Debian package (the system
+  asks for the administrator password there); before, these opened the download page. Releases
+  additionally carry the signed macOS update archive (`.app.tar.gz`).
+
 ## [0.7.1] - 2026-11-28
 
 macOS: the app can be opened again (it was reported as damaged).
