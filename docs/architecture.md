@@ -211,7 +211,9 @@ Measurements and findings of the feasibility study: [spike/phase-0.md](spike/pha
 * Tested on macOS only; Windows and Linux are untested.
 * The bundled PHP comes from prebuilt static-php-cli binaries (Windows builds are UPX-packed,
   which some antivirus programs flag); it is not built in our CI.
-* The bundled programs are not signed yet; macOS notarization will need them signed (phase 3).
+* The macOS app is only signed ad hoc (`bundle.macOS.signingIdentity = "-"`, which seals the whole
+  bundle including PHP and rclone); without a Developer ID it is not notarized, so macOS asks
+  before the first start (phase 3).
 * Without a host key in the package (or with a changed server) rclone does not verify the server's
   identity; the app requires a confirmation for that.
 * Without a reachable keychain (Linux without Secret Service) the password is entered on every

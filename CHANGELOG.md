@@ -5,6 +5,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- macOS: the app from the DMG was reported as "damaged" since 0.4.0, because only the program
+  file carried a signature, not the bundle with PHP, rclone and the license texts. The whole
+  bundle is now signed ad hoc; macOS then asks as for any app from an unidentified developer
+  (System Settings → Privacy & Security → Open Anyway).
+
 ## [0.7.0] - 2026-11-28
 
 Online update; from this version on the app updates itself on Windows and as AppImage.

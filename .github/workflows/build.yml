@@ -134,6 +134,11 @@ jobs:
             npm run build:release
           fi
 
+      - name: macOS bundle signature is complete
+        if: runner.os == 'macOS'
+        # A bundle whose resources are not sealed is reported as "damaged" after download.
+        run: codesign --verify --deep --strict --verbose=2 "target/release/bundle/macos/Website Manager.app"
+
       - name: Build the command line program
         run: cargo build --release -p website-manager-cli
 
