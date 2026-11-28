@@ -136,6 +136,23 @@ export interface BuildProgress {
   total: number | null;
 }
 
+/** A newer release (`UpdateInfo` in Rust). */
+export interface UpdateInfo {
+  version: string;
+  current: string;
+  notes: string;
+  date: string | null;
+  /** This installation can update itself; otherwise it is downloaded by hand. */
+  canInstall: boolean;
+  page: string;
+}
+
+/** Event `update-progress`. */
+export interface UpdateDownload {
+  downloaded: number;
+  total: number | null;
+}
+
 /** Error as sent by the commands (`CommandError` in Rust). */
 export interface CommandError {
   code: string | null;

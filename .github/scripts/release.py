@@ -3,11 +3,13 @@
 check <tag>                 versions in Cargo.toml, tauri.conf.json and package.json match the tag,
                             and CHANGELOG.md has a section for it
 notes <tag> <out>           write the release notes (changelog section plus notice) to <out>
-collect <tag> <in> <out>    copy the build artifacts from <in> to <out> with uniform names and
-                            write SHA256SUMS
+collect <tag> <in> <out>    copy the build artifacts from <in> to <out> with uniform names, write
+                            latest.json for the in-app updater (if the installers were signed
+                            for it) and SHA256SUMS
 """
 
 import hashlib
+import datetime
 import json
 import pathlib
 import re
@@ -16,12 +18,23 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
-NOTICE = """> **Pre-release, unsigned installers.** Windows SmartScreen shows "Windows protected your PC" →
+REPOSITORY = "MrMarteng/website_manager"
+
+NOTICE = """> **Unsigned installers.** Windows SmartScreen shows "Windows protected your PC" →
 > **More info → Run anyway**; on macOS open the app with right-click → **Open** or allow it under
-> System Settings → Privacy & Security. PHP and rclone are not bundled yet, see
-> [docs/windows-test.md](https://github.com/MrMarteng/website_manager/blob/main/docs/windows-test.md).
-> Verify downloads with `SHA256SUMS`.
+> System Settings → Privacy & Security. Installed on Windows or as AppImage, the app updates
+> itself from here on. Verify downloads with `SHA256SUMS`.
 """
+
+# Updater platforms: key in latest.json → (released file name pattern, glob of its signature).
+# The plain keys are the fallback for updater versions without installer-specific keys.
+UPDATER = {
+    "windows-x86_64-nsis": ("website-manager_{v}_windows_x64-setup.exe", "bundle/nsis/*-setup.exe.sig"),
+    "windows-x86_64-msi": ("website-manager_{v}_windows_x64.msi", "bundle/msi/*.msi.sig"),
+    "windows-x86_64": ("website-manager_{v}_windows_x64-setup.exe", "bundle/nsis/*-setup.exe.sig"),
+    "linux-x86_64-appimage": ("website-manager_{v}_linux_x64.AppImage", "bundle/appimage/*.AppImage.sig"),
+    "linux-x86_64": ("website-manager_{v}_linux_x64.AppImage", "bundle/appimage/*.AppImage.sig"),
+}
 
 # (artifact folder prefix, glob inside the artifact, file name pattern, executable)
 FILES = [
@@ -78,6 +91,11 @@ def check(tag: str) -> None:
     wrong = {name: value for name, value in found.items() if value != version}
     if wrong:
         fail(f"tag {tag} does not match the version in {wrong}")
+    pubkey = json.loads(
+        (ROOT / "apps/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8")
+    )["plugins"]["updater"]["pubkey"]
+    if not re.fullmatch(r"[A-Za-z0-9+/=]{40,}", pubkey):
+        fail("tauri.conf.json has no valid updater public key (plugins.updater.pubkey)")
     changelog_section(version)
     print(f"version {version} is consistent and has a changelog section")
 
@@ -85,6 +103,31 @@ def check(tag: str) -> None:
 def notes(tag: str, out: str) -> None:
     version = version_from_tag(tag)
     pathlib.Path(out).write_text(f"{NOTICE}\n{changelog_section(version)}\n", encoding="utf-8")
+
+
+def updater_manifest(version: str, source_dir: pathlib.Path) -> "dict | None":
+    """latest.json content, or None if the installers carry no updater signatures."""
+    platforms = {}
+    for key, (name, pattern) in UPDATER.items():
+        signatures = sorted(source_dir.glob(f"*/{pattern}"))
+        if len(signatures) > 1:
+            fail(f"expected one signature {pattern}, found {len(signatures)}")
+        if signatures:
+            file_name = name.format(v=version)
+            platforms[key] = {
+                "signature": signatures[0].read_text(encoding="utf-8").strip(),
+                "url": f"https://github.com/{REPOSITORY}/releases/download/v{version}/{file_name}",
+            }
+    if not platforms:
+        return None
+    if len(platforms) != len(UPDATER):
+        fail(f"updater signatures incomplete: only {sorted(platforms)}")
+    return {
+        "version": version,
+        "notes": changelog_section(version),
+        "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "platforms": platforms,
+    }
 
 
 def collect(tag: str, source: str, target: str) -> None:
@@ -104,6 +147,12 @@ def collect(tag: str, source: str, target: str) -> None:
         if executable:
             destination.chmod(0o755)
         print(f"{matches[0].relative_to(source_dir)} -> {destination.name}")
+    manifest = updater_manifest(version, source_dir)
+    if manifest:
+        (target_dir / "latest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        print(f"latest.json for {', '.join(manifest['platforms'])}")
+    else:
+        print("warning: no updater signatures, latest.json not written", file=sys.stderr)
     sums = []
     for file in sorted(target_dir.iterdir()):
         if file.name != "SHA256SUMS":

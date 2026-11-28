@@ -5,6 +5,18 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Online update: the app looks for a new version at start (can be switched off) and under
+  "Program". On Windows and as AppImage it downloads, verifies and installs the update after a
+  confirmation and restarts; on macOS and with the Debian package it opens the download page.
+  Release notes are shown before updating.
+
+### Changed
+
+- Releases are published as regular releases (no longer pre-releases), so the updater finds them.
+  Release notes no longer claim that PHP and rclone are missing.
+
 ## [0.6.0] - 2026-11-28
 
 Cancel long-running tasks; fix for stopping development mode on Linux.

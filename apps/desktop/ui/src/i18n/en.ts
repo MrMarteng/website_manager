@@ -39,6 +39,7 @@ export const en: Record<TextKey, string> = {
   navSettings: "Settings",
   navOpenPackage: "Open package",
   navLog: "Log",
+  navApp: "Program",
 
   emptyTitle: "No website yet",
   emptyText:
@@ -170,6 +171,24 @@ export const en: Record<TextKey, string> = {
   exported: "Access exported.",
 
   logTitle: "Log",
+
+  appVersion: "Version {version}",
+  updateTitle: "Updates",
+  updateBadge: "Update",
+  updateCheck: "Check for updates",
+  updateChecking: "Checking …",
+  updateCurrent: "You are using the newest version.",
+  updateAvailable: "Version {version} is available (installed: {current}).",
+  updateInstall: "Update now",
+  updateConfirmTitle: "Update to version {version}?",
+  updateConfirmText:
+    "The update is downloaded, its signature verified and installed. The program then restarts; a running preview and development mode are stopped.",
+  updateDownloading: "Downloading version {version} …",
+  updateDownload: "Download",
+  updateManualHint:
+    "This installation cannot update itself (macOS or Debian package). Download the new version from the release page and install it like the first time.",
+  updateAtStart: "Check for updates at start",
+  updateAtStartHint: "Asks GitHub; only your IP address is transmitted.",
   logHint: "For experts and support: every step of this session.",
   logRefresh: "Refresh",
   logExport: "Save as file …",
@@ -194,4 +213,7 @@ export const en: Record<TextKey, string> = {
   "code:build-output-missing": "The build did not produce a website in “{detail}”.",
   "code:dev-start-failed": "Development mode did not start. See the log for details.",
   "code:cancelled": "Cancelled.",
+  "code:update-check-failed": "Checking for updates failed ({detail}). Is there an internet connection?",
+  "code:update-failed": "The update failed: {detail}",
+  "code:update-manual": "This installation cannot update itself; please download the new version.",
 };
