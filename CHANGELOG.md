@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-11-28
+
+macOS: the app can be opened again (it was reported as damaged).
+
 ### Fixed
 
 - macOS: the app from the DMG was reported as "damaged" since 0.4.0, because only the program
@@ -187,7 +191,8 @@ Feasibility state (phase 0), tested on macOS only.
 - Documentation: architecture, formats, changelog, spike report, Rust guideline with rules for
   maintaining documentation and Semantic Versioning; test for consistent version numbers.
 
-[Unreleased]: https://github.com/MrMarteng/website_manager/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/MrMarteng/website_manager/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/MrMarteng/website_manager/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/MrMarteng/website_manager/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/MrMarteng/website_manager/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/MrMarteng/website_manager/compare/v0.4.0...v0.5.0
