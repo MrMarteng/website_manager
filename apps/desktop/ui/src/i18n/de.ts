@@ -184,7 +184,7 @@ export const de = {
   updateDownloading: "Version {version} wird geladen …",
   updateDownload: "Herunterladen",
   updateManualHint:
-    "Diese Installation kann sich nicht selbst aktualisieren (macOS oder Debian-Paket). Laden Sie die neue Version von der Release-Seite und installieren Sie sie wie beim ersten Mal.",
+    "Diese Installation kann sich nicht selbst aktualisieren (zum Beispiel eine Entwicklungsversion). Laden Sie die neue Version von der Release-Seite und installieren Sie sie wie beim ersten Mal.",
   updateAtStart: "Beim Start nach Updates suchen",
   updateAtStartHint: "Fragt bei GitHub an; dabei wird nur Ihre IP-Adresse übertragen.",
   logHint: "Für Fachleute und den Support: alle Schritte dieser Sitzung.",

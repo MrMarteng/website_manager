@@ -63,7 +63,8 @@ These belong to the change and go into the same commit as the code:
      `SHA256SUMS` and the changelog section as text (`.github/scripts/release.py`).
   4. Review the draft on GitHub and publish it as a **regular release** (not a pre-release):
      the app reads `releases/latest/download/latest.json`, which skips pre-releases.
-* **Update key:** the installers for Windows and the AppImage are signed for the updater with the
+* **Update key:** the update files (Windows installers, macOS `.app.tar.gz`, AppImage, Debian
+  package) are signed for the updater with the
   repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; the
   matching public key is in `tauri.conf.json` (`plugins.updater.pubkey`). The private key lives
   only there and in an offline backup of the maintainer. If it is lost, installed apps can no

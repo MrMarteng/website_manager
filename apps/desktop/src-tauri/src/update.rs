@@ -2,9 +2,10 @@
 //!
 //! Releases publish a `latest.json` (written by `.github/scripts/release.py`). The check reads
 //! it directly, so it works on every platform; installing uses the Tauri updater, which verifies
-//! the update's signature against the public key in `tauri.conf.json`. Installing is offered on
-//! Windows and for the Linux `AppImage`; elsewhere (macOS without signing, Debian package) the app
-//! links to the release page.
+//! the update's signature against the public key in `tauri.conf.json`. Every installed package
+//! type we ship updates itself: the Windows installers, the macOS app, the `AppImage` and the
+//! Debian package (the system asks for the administrator password there). Development builds and
+//! unknown package types link to the release page instead.
 
 use std::time::Duration;
 
@@ -64,10 +65,22 @@ pub fn is_newer(available: &str, current: &str) -> bool {
     }
 }
 
-/// Whether this installation can replace itself: the Windows installers and the `AppImage`.
+/// Whether this installation can replace itself: a release build installed from one of the
+/// package types the release publishes an update for.
 #[must_use]
 pub fn can_install_here() -> bool {
-    cfg!(windows) || (cfg!(target_os = "linux") && std::env::var_os("APPIMAGE").is_some())
+    use tauri::utils::{config::BundleType, platform::bundle_type};
+    !cfg!(debug_assertions)
+        && matches!(
+            bundle_type(),
+            Some(
+                BundleType::Nsis
+                    | BundleType::Msi
+                    | BundleType::App
+                    | BundleType::AppImage
+                    | BundleType::Deb
+            )
+        )
 }
 
 /// Release page of `version`; `None` for anything that is not a plain version number.

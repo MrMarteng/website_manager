@@ -138,12 +138,15 @@ the app is closed.
 
 **Online update:** at start (unless switched off) and on request the app reads
 `releases/latest/download/latest.json` of the newest regular GitHub release (10 s timeout; no data
-is sent besides the request itself) and compares its version with its own (`update`). On Windows
-and for the AppImage the Tauri updater downloads the installer named there, checks its minisign
-signature against the public key in `tauri.conf.json` and installs it after a confirmation;
-preview and development server are stopped, then the app restarts. Elsewhere the release page
-is opened. The release workflow signs the installers with the update key (repository secrets)
-and writes `latest.json`.
+is sent besides the request itself) and compares its version with its own (`update`). For the
+package type it was installed from (NSIS, MSI, macOS app, AppImage, Debian package; recorded in
+the program by the bundler) the Tauri updater downloads the matching file named there, checks its
+minisign signature against the public key in `tauri.conf.json` and installs it after a
+confirmation – the Debian package via `pkexec` (administrator password), the macOS app by
+replacing the bundle (password only if the folder is not writable); preview and development
+server are stopped, then the app restarts. Development builds open the release page instead.
+The release workflow signs the update files with the update key (repository secrets) and writes
+`latest.json`.
 
 **Restore:** an earlier version becomes current again and is then uploaded like any version; the
 question about the newer version on the server is expected here.

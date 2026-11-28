@@ -186,7 +186,7 @@ export const en: Record<TextKey, string> = {
   updateDownloading: "Downloading version {version} …",
   updateDownload: "Download",
   updateManualHint:
-    "This installation cannot update itself (macOS or Debian package). Download the new version from the release page and install it like the first time.",
+    "This installation cannot update itself (for example a development build). Download the new version from the release page and install it like the first time.",
   updateAtStart: "Check for updates at start",
   updateAtStartHint: "Asks GitHub; only your IP address is transmitted.",
   logHint: "For experts and support: every step of this session.",
