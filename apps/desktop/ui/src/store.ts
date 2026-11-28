@@ -1,5 +1,5 @@
 // One application state; views read it and re-render after `update`.
-import type { Overview, ProjectListItem, ServerStatus } from "./types";
+import type { Overview, ProjectListItem, ServerStatus, UpdateInfo } from "./types";
 
 export type Section = "overview" | "publish" | "versions" | "edit" | "settings";
 export const SECTIONS: Section[] = ["overview", "publish", "versions", "edit", "settings"];
@@ -13,12 +13,16 @@ export interface State {
   projects: ProjectListItem[];
   /** Selected website, `null` on the empty start screen or in the log view. */
   project: Overview | null;
-  section: Section | "log";
+  section: Section | "log" | "app";
   status: ServerStatus;
   /** Shown once on the overview after opening a package. */
   notice: Notice | null;
   /** Long-running action in progress, e.g. "upload", "build", "dev", "preview". */
   busy: Set<string>;
+  /** Version of the running app. */
+  version: string;
+  /** Newer release, if the last check found one. */
+  update: UpdateInfo | null;
 }
 
 type Listener = (state: State) => void;
@@ -32,6 +36,8 @@ export const state: State = {
   status: { preview: null, dev: null },
   notice: null,
   busy: new Set(),
+  version: "",
+  update: null,
 };
 
 export function subscribe(listener: Listener): () => void {

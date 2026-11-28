@@ -10,6 +10,7 @@ mod overview;
 mod preview;
 mod site;
 mod tools;
+mod update;
 
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
@@ -27,6 +28,8 @@ pub const UPLOAD_PROGRESS_EVENT: &str = "upload-progress";
 pub const BUILD_LINE_EVENT: &str = "build-line";
 /// Event with the running build step (`site::BuildProgress`).
 pub const BUILD_PROGRESS_EVENT: &str = "build-progress";
+/// Event with the download progress of an update (`commands::UpdateDownload`).
+pub const UPDATE_PROGRESS_EVENT: &str = "update-progress";
 /// Event with the running preview and development server (`commands::ServerStatus`).
 pub const STATUS_EVENT: &str = "server-status";
 
@@ -95,6 +98,7 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState::default())
         .setup(|app| {
             request_open(app.handle(), std::env::args_os().skip(1).map(PathBuf::from));
@@ -135,6 +139,10 @@ pub fn run() {
             commands::read_log,
             commands::export_log,
             commands::cancel_task,
+            commands::app_version,
+            commands::check_update,
+            commands::install_update,
+            commands::open_release_page,
         ])
         .build(tauri::generate_context!());
 

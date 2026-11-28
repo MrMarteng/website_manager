@@ -11,6 +11,8 @@ import type {
   ProjectListItem,
   ProjectSettings,
   ServerStatus,
+  UpdateDownload,
+  UpdateInfo,
   UploadProgress,
   UploadRequest,
   UploadResult,
@@ -83,6 +85,11 @@ export const api = {
   readLog: () => call<string[]>("read_log"),
   /** Stops the running rebuild/development mode start or upload; that call then fails with `cancelled`. */
   cancelTask: (task: "build" | "upload") => call<void>("cancel_task", { task }),
+  appVersion: () => call<string>("app_version"),
+  checkUpdate: () => call<UpdateInfo | null>("check_update"),
+  /** Downloads and installs the update; the app restarts afterwards. */
+  installUpdate: () => call<void>("install_update"),
+  openReleasePage: (version: string) => call<void>("open_release_page", { version }),
   exportLog: () => call<boolean>("export_log"),
 };
 
@@ -97,6 +104,8 @@ export const events = {
     listen<string>("build-line", (event) => handler(String(event.payload))),
   onBuildProgress: (handler: (progress: BuildProgress) => void): Promise<UnlistenFn> =>
     listen<BuildProgress>("build-progress", (event) => handler(event.payload)),
+  onUpdateProgress: (handler: (progress: UpdateDownload) => void): Promise<UnlistenFn> =>
+    listen<UpdateDownload>("update-progress", (event) => handler(event.payload)),
   onServerStatus: (handler: (status: ServerStatus) => void): Promise<UnlistenFn> =>
     listen<ServerStatus>("server-status", (event) => handler(event.payload)),
 };

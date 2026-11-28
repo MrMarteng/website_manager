@@ -63,8 +63,8 @@ Dependencies only point downwards; `core` and `deploy` do not know each other.
 | `wm-core` | package format, trust, projects | `archive` (write, verify, extract), `manifest`, `signing` (Ed25519), `trust` (publisher binding), `secrets` (secret detection), `credentials` (credential encryption), `projects` (versions, settings), `runtime::node` (download, verification, cache) |
 | `teleschirm-deploy` | upload | `config` (`deploy.conf` parser, change of the target folder), `plan` (rclone arguments per mapping), `runner` (execution, seed check, version file), `changes` (reads rclone's JSON log: uploaded/deleted files, transfer statistics, log text) |
 | `website-manager` (CLI) | agency tool | `keygen`, `pack` (positive list, cleaned `deploy.conf`, host keys, encrypted credentials, `vendor`: private npm packages as tarballs), `verify`, `deploy`, `node` |
-| `apps/desktop` | customer UI | `commands` (only interface to the web view), `overview` (project view), `deployment` (apply settings, upload), `keychain` (OS keychain), `files` (file list), `site` (rebuild, development mode, build steps), `preview` + `router.php`, `error` (`CommandError` with `code` and `detail` for the UI), `tools` (locating PHP/rclone: `WM_PHP`/`WM_RCLONE`, then the bundled `wm-php`/`wm-rclone`, then the `PATH`); `lib` accepts packages by double-click, second app start and drag and drop |
-| `apps/desktop/ui` | web view | TypeScript + Vite, no framework: `api` (typed commands and events: upload/build lines and progress, `server-status`), `components/progress` (step, bar, details, cancel), `store`, `router` (hash routes per website and section), `views/` (overview, publish, versions, edit with file tree, settings, log), `i18n/` (German/English, error codes) |
+| `apps/desktop` | customer UI | `commands` (only interface to the web view), `overview` (project view), `deployment` (apply settings, upload), `keychain` (OS keychain), `files` (file list), `site` (rebuild, development mode, build steps), `preview` + `router.php`, `error` (`CommandError` with `code` and `detail` for the UI), `update` (check `latest.json`, install via the Tauri updater), `tools` (locating PHP/rclone: `WM_PHP`/`WM_RCLONE`, then the bundled `wm-php`/`wm-rclone`, then the `PATH`); `lib` accepts packages by double-click, second app start and drag and drop |
+| `apps/desktop/ui` | web view | TypeScript + Vite, no framework: `api` (typed commands and events: upload/build lines and progress, `server-status`), `components/progress` (step, bar, details, cancel), `store`, `router` (hash routes per website and section), `views/` (overview, publish, versions, edit with file tree, settings, log, program with updates), `i18n/` (German/English, error codes) |
 
 ## 5. Flows
 
@@ -136,6 +136,15 @@ stays as it was.
 Stopping ends the whole group (`TERM` first, `KILL` after 5 s; Windows: `taskkill /T`), also when
 the app is closed.
 
+**Online update:** at start (unless switched off) and on request the app reads
+`releases/latest/download/latest.json` of the newest regular GitHub release (10 s timeout; no data
+is sent besides the request itself) and compares its version with its own (`update`). On Windows
+and for the AppImage the Tauri updater downloads the installer named there, checks its minisign
+signature against the public key in `tauri.conf.json` and installs it after a confirmation;
+preview and development server are stopped, then the app restarts. Elsewhere the release page
+is opened. The release workflow signs the installers with the update key (repository secrets)
+and writes `latest.json`.
+
 **Restore:** an earlier version becomes current again and is then uploaded like any version; the
 question about the newer version on the server is expected here.
 
@@ -151,6 +160,7 @@ The trust boundary is the package file: everything in it is untrusted until veri
 | code execution when opening | the core workflow runs no package code; rebuild and development mode only on click, with `npm ci --ignore-scripts`; npm scripts without a shell (scripts with `&&`, `\|`, redirections are rejected) | flow, `site` |
 | orphaned processes after development mode | own process group, the whole group is stopped | `site` |
 | PHP code of the preview | `127.0.0.1` only, `open_basedir`, `disable_functions`, `.htaccess` restrictions via router | `preview`, `router.php` |
+| manipulated update | installers are only installed with a valid signature of the update key (public key built into the app); the private key exists only as a repository secret and in an offline backup; `latest.json` is only fetched over HTTPS from GitHub | `update`, release workflow |
 | compromised web view | Tauri capability `core:default` only, strict CSP, files/processes/dialogs only in Rust; folders from the web view are checked against the app data folder | `capabilities/`, `commands` |
 | password in process list or log | handed to rclone obscured via environment variable, never as argument; the user's own `rclone.conf` is ignored | `plan`, `runner` |
 | secrets in the package | positive list, checks of names and content markers, key paths removed from `deploy.conf` | `secrets`, `pack` |
@@ -173,6 +183,8 @@ The trust boundary is the package file: everything in it is untrusted until veri
 | previous build | version `.runtime/dist-before-build/` | `dist/` before the last rebuild |
 | version file | website root on the server | `.website-manager.json`: name, version, `created` |
 | signing key | agency computer only | `signing.key` (0600), `signing.pub` |
+| update key | repository secrets, offline backup | private key and password for signing updates; public key in `tauri.conf.json` |
+| update setting | web view storage (`localStorage`, key `updateCheck`) | `off` disables the check at start |
 | bundled programs | next to the app executable (`Contents/MacOS/` on macOS) | `wm-php`, `wm-rclone`; versions, URLs and SHA-256 in `apps/desktop/sidecars.json`, licenses in the app resources `licenses/` |
 | `php` for development mode | app cache folder `node/bin/php` | hard link (or copy) of `wm-php`, put first on `PATH` because the CMS development server starts `php` by name |
 

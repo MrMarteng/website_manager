@@ -14,6 +14,10 @@ Installers for Windows, macOS and Linux are attached to the
 [releases](https://github.com/MrMarteng/website_manager/releases). They are not signed yet; see the
 notes in each release. Verify downloads with `SHA256SUMS`.
 
+From version 0.7.0 the app looks for new versions at start (can be switched off under
+"Program"). On Windows and as AppImage it updates itself after a confirmation; the update's
+signature is checked first. On macOS and with the Debian package it links to the download.
+
 ## How it works
 
 1. The agency creates a signed package (`.tsweb`) with `website-manager pack`.

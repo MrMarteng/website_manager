@@ -37,6 +37,7 @@ export const de = {
   navSettings: "Einstellungen",
   navOpenPackage: "Paket öffnen",
   navLog: "Protokoll",
+  navApp: "Programm",
 
   emptyTitle: "Noch keine Website",
   emptyText:
@@ -168,6 +169,24 @@ export const de = {
   exported: "Zugang exportiert.",
 
   logTitle: "Protokoll",
+
+  appVersion: "Version {version}",
+  updateTitle: "Updates",
+  updateBadge: "Update",
+  updateCheck: "Nach Updates suchen",
+  updateChecking: "Wird gesucht …",
+  updateCurrent: "Sie verwenden die neueste Version.",
+  updateAvailable: "Version {version} ist verfügbar (installiert: {current}).",
+  updateInstall: "Jetzt aktualisieren",
+  updateConfirmTitle: "Auf Version {version} aktualisieren?",
+  updateConfirmText:
+    "Das Update wird geladen, seine Signatur geprüft und installiert. Danach startet das Programm neu; eine laufende Vorschau und der Entwicklungsmodus werden beendet.",
+  updateDownloading: "Version {version} wird geladen …",
+  updateDownload: "Herunterladen",
+  updateManualHint:
+    "Diese Installation kann sich nicht selbst aktualisieren (macOS oder Debian-Paket). Laden Sie die neue Version von der Release-Seite und installieren Sie sie wie beim ersten Mal.",
+  updateAtStart: "Beim Start nach Updates suchen",
+  updateAtStartHint: "Fragt bei GitHub an; dabei wird nur Ihre IP-Adresse übertragen.",
   logHint: "Für Fachleute und den Support: alle Schritte dieser Sitzung.",
   logRefresh: "Aktualisieren",
   logExport: "Als Datei speichern …",
@@ -192,6 +211,9 @@ export const de = {
   "code:build-output-missing": "Der Build hat keine Website in „{detail}“ erzeugt.",
   "code:dev-start-failed": "Der Entwicklungsmodus ist nicht gestartet. Details stehen im Protokoll.",
   "code:cancelled": "Abgebrochen.",
+  "code:update-check-failed": "Die Suche nach Updates ist fehlgeschlagen ({detail}). Ist eine Internetverbindung da?",
+  "code:update-failed": "Das Update ist fehlgeschlagen: {detail}",
+  "code:update-manual": "Diese Installation kann sich nicht selbst aktualisieren; bitte die neue Version herunterladen.",
 } as const;
 
 export type TextKey = keyof typeof de;
