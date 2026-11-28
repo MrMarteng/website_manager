@@ -152,6 +152,28 @@ mockIPC((command, args) => {
             }),
           ),
       );
+    case "app_version":
+      return "0.6.0";
+    case "check_update":
+      return wait(600).then(() => ({
+        version: "0.7.0",
+        current: "0.6.0",
+        notes: "### Added\n\n- Online update: the app looks for new versions and updates itself.",
+        date: "2026-11-28T12:00:00Z",
+        canInstall: true,
+        page: "https://github.com/MrMarteng/website_manager/releases/tag/v0.7.0",
+      }));
+    case "install_update":
+      return (async () => {
+        cancelled = false;
+        const total = 14_000_000;
+        for (let downloaded = 0; downloaded <= total; downloaded += 2_000_000) {
+          await emit("update-progress", { downloaded, total });
+          await wait(300);
+        }
+        // The real app restarts here; the mock reports a failure to show that state.
+        throw { code: "update-failed", detail: "mock: no restart in the browser" };
+      })();
     case "cancel_task":
       cancelled = true;
       return null;

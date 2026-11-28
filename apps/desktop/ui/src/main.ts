@@ -11,6 +11,7 @@ import { renderEdit, listenToBuildLines } from "./views/edit";
 import { renderEmpty } from "./views/empty";
 import { renderHeader } from "./views/header";
 import { renderLog } from "./views/log";
+import { checkForUpdates, listenToUpdateProgress, renderApp, updateCheckEnabled } from "./views/app";
 import { renderOverview } from "./views/overview";
 import { listenToUploadLines, renderPublish } from "./views/publish";
 import { renderSettings } from "./views/settings";
@@ -29,6 +30,7 @@ const root = document.getElementById("app") as HTMLElement;
 
 function renderMain(): HTMLElement {
   if (state.section === "log") return renderLog();
+  if (state.section === "app") return renderApp();
   const project = state.project;
   if (!project) return renderEmpty();
   const section = state.section;
@@ -60,6 +62,8 @@ async function applyRoute(): Promise<void> {
   const route = parseRoute(window.location.hash);
   if (route.kind === "log") {
     update({ section: "log" });
+  } else if (route.kind === "app") {
+    update({ section: "app" });
   } else if (route.kind === "site") {
     await showProject(route.name, route.section);
   } else if (state.projects[0]) {
@@ -94,6 +98,7 @@ async function start(): Promise<void> {
   setUpDropHint();
   listenToUploadLines();
   listenToBuildLines();
+  listenToUpdateProgress();
   void events.onOpenRequested(() => void openPending());
   void events.onServerStatus((status) => update({ status }));
   window.addEventListener("hashchange", () => void applyRoute());
@@ -108,6 +113,9 @@ async function start(): Promise<void> {
   if (status) update({ status });
   await applyRoute();
   await openPending();
+  const version = await api.appVersion().catch(() => "");
+  update({ version });
+  if (updateCheckEnabled()) void checkForUpdates(true);
 }
 
 // `npm run ui:mock`: sample data instead of Rust, for UI work in a plain browser.

@@ -10,6 +10,7 @@ import { parseRoute, routeHash } from "./router";
 import type { Overview } from "./types";
 import { buildTree } from "./views/edit";
 import { nextStep } from "./views/overview";
+import { renderNotes } from "./views/app";
 import { buildProgressView, uploadProgressView } from "./progressText";
 import { cancelProgress, failProgress, hasEnded, progressView, renderProgress, resetProgress, setProgress } from "./components/progress";
 import type { TransferStats } from "./types";
@@ -54,6 +55,7 @@ describe("router", () => {
     const route = { kind: "site", name: "café glück", section: "publish" } as const;
     expect(parseRoute(routeHash(route))).toEqual(route);
     expect(parseRoute("#/log")).toEqual({ kind: "log" });
+    expect(parseRoute(routeHash({ kind: "app" }))).toEqual({ kind: "app" });
     expect(parseRoute("#/site/x/unknown")).toEqual({ kind: "site", name: "x", section: "overview" });
     expect(parseRoute("")).toEqual({ kind: "start" });
   });
@@ -180,5 +182,16 @@ describe("progress display", () => {
     failProgress("q");
     expect(renderProgress("q").querySelector(".progress-cancel")).toBeNull();
     expect(renderProgress("q", async () => true).querySelector<HTMLButtonElement>(".progress-cancel")?.hidden).toBe(true);
+  });
+});
+
+describe("release notes", () => {
+  it("renders headings and lists as elements and never as HTML", () => {
+    const notes = renderNotes("Short summary.\n\n### Added\n\n- Online update: the app\n  updates itself.\n- <img src=x onerror=alert(1)>\n\n### Fixed\n\n- One fix.");
+    expect(notes.querySelector("p")?.textContent).toBe("Short summary.");
+    expect([...notes.querySelectorAll("h3")].map((h) => h.textContent)).toEqual(["Added", "Fixed"]);
+    const items = [...notes.querySelectorAll("li")].map((li) => li.textContent);
+    expect(items).toEqual(["Online update: the app updates itself.", "<img src=x onerror=alert(1)>", "One fix."]);
+    expect(notes.querySelector("img")).toBeNull();
   });
 });

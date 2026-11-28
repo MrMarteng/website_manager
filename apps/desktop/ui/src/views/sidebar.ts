@@ -24,6 +24,13 @@ function link(href: string, label: string, iconName: IconName, active: boolean):
   );
 }
 
+/** Link to the program page; marked while an update is available. */
+function appLink(): HTMLAnchorElement {
+  const element = link(routeHash({ kind: "app" }), t("navApp"), "info", state.section === "app");
+  if (state.update) element.append(h("span", { class: "badge" }, t("updateBadge")));
+  return element;
+}
+
 export function renderSidebar(): HTMLElement {
   const selected = state.project?.name;
   const websites = state.projects.map((project) =>
@@ -34,13 +41,13 @@ export function renderSidebar(): HTMLElement {
         routeHash({ kind: "site", name: project.name, section: "overview" }),
         project.name,
         "world",
-        project.name === selected && state.section !== "log",
+        project.name === selected && state.section !== "log" && state.section !== "app",
       ),
     ),
   );
 
   const sections =
-    selected && state.section !== "log"
+    selected && state.section !== "log" && state.section !== "app"
       ? h(
           "div",
           { class: "nav-group" },
@@ -96,6 +103,7 @@ export function renderSidebar(): HTMLElement {
         h("span", {}, t("navOpenPackage")),
       ),
       link(routeHash({ kind: "log" }), t("navLog"), "terminal", state.section === "log"),
+      appLink(),
       languageSelect,
     ),
   );

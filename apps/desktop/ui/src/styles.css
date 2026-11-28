@@ -271,3 +271,13 @@ body.dragging::after {
   .app { grid-template-columns: 200px minmax(0, 1fr); }
   .content { padding: 20px; }
 }
+
+/* Program page */
+.nav-item .badge { margin-left: auto; }
+.release-notes {
+  max-height: 240px; overflow: auto; padding: 4px 14px;
+  border: 1px solid var(--border-soft); border-radius: 12px; background: var(--surface-2);
+}
+.release-notes h3 { margin: 10px 0 4px; font-size: 13px; }
+.release-notes p, .release-notes ul { margin: 4px 0 8px; }
+.release-notes ul { padding-left: 18px; }

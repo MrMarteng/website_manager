@@ -16,6 +16,7 @@ use crate::deployment::{self, UploadRequest, UploadResult};
 use crate::error::CommandError;
 use crate::files::{self, FileEntry};
 use crate::overview::{self, Overview};
+use crate::update;
 use crate::{
     AppState, BUILD_LINE_EVENT, BUILD_PROGRESS_EVENT, UPLOAD_LINE_EVENT, UPLOAD_PROGRESS_EVENT,
     keychain, preview, site,
@@ -525,6 +526,87 @@ pub fn open_website(app: AppHandle, name: String) -> Result<(), CommandError> {
     };
     app.opener()
         .open_url(url, None::<&str>)
+        .map_err(|e| CommandError::from(e.to_string()))
+}
+
+/// Version of the running app.
+#[tauri::command]
+pub fn app_version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+/// Looks for a newer release on GitHub; `None` if this version is current.
+#[tauri::command]
+pub async fn check_update(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<Option<update::UpdateInfo>, CommandError> {
+    let current = app.package_info().version.to_string();
+    let result = tauri::async_runtime::spawn_blocking(move || update::check(&current))
+        .await
+        .map_err(|e| e.to_string())?;
+    match &result {
+        Ok(Some(found)) => state.log(format!("update available: {}", found.version)),
+        Ok(None) => state.log("no update available"),
+        Err(error) => state.log(format!("update check failed: {error}")),
+    }
+    result.map_err(CommandError::from)
+}
+
+/// Progress of an update download.
+#[derive(Clone, Copy, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateDownload {
+    downloaded: u64,
+    total: Option<u64>,
+}
+
+/// Downloads, verifies and installs the newest release, then restarts the app. Only where
+/// [`update::can_install_here`]; the signature is checked against the key in `tauri.conf.json`.
+#[tauri::command]
+pub async fn install_update(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<(), CommandError> {
+    use tauri_plugin_updater::UpdaterExt;
+    if !update::can_install_here() {
+        return Err(CommandError::from("code:update-manual"));
+    }
+    let failed = |error: tauri_plugin_updater::Error| format!("code:update-failed {error}");
+    let found = app
+        .updater()
+        .map_err(failed)?
+        .check()
+        .await
+        .map_err(failed)?
+        .ok_or("code:update-failed no update found")?;
+    state.log(format!("installing update {}", found.version));
+    let emitter = app.clone();
+    let mut downloaded = 0_u64;
+    found
+        .download_and_install(
+            move |chunk, total| {
+                downloaded += chunk as u64;
+                let _ = emitter.emit(
+                    crate::UPDATE_PROGRESS_EVENT,
+                    UpdateDownload { downloaded, total },
+                );
+            },
+            || {},
+        )
+        .await
+        .map_err(failed)?;
+    state.log("update installed, restarting");
+    shutdown(&app);
+    app.restart()
+}
+
+/// Opens the release page of `version` for downloading by hand.
+#[tauri::command]
+pub fn open_release_page(app: AppHandle, version: String) -> Result<(), CommandError> {
+    let page = update::release_page(&version).ok_or("invalid version")?;
+    app.opener()
+        .open_url(page, None::<&str>)
         .map_err(|e| CommandError::from(e.to_string()))
 }
 
