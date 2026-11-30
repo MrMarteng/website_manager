@@ -60,11 +60,11 @@ Dependencies only point downwards; `core` and `deploy` do not know each other.
 
 | Building block | Responsibility | Main modules |
 |---|---|---|
-| `wm-core` | package format, trust, projects | `archive` (write, verify, extract), `manifest`, `signing` (Ed25519), `trust` (publisher binding), `secrets` (secret detection), `credentials` (credential encryption), `projects` (versions, settings), `runtime::node` (download, verification, cache) |
+| `wm-core` | package format, trust, projects | `archive` (write, verify, extract), `manifest`, `meta` (`site.meta.json`: read, change one field, compare versions), `signing` (Ed25519), `trust` (publisher binding), `secrets` (secret detection), `credentials` (credential encryption), `projects` (versions, settings), `runtime::node` (download, verification, cache) |
 | `teleschirm-deploy` | upload | `config` (`deploy.conf` parser, change of the target folder), `plan` (rclone arguments per mapping), `runner` (execution, seed check, version file), `changes` (reads rclone's JSON log: uploaded/deleted files, transfer statistics, log text) |
 | `website-manager` (CLI) | agency tool | `keygen`, `pack` (positive list, cleaned `deploy.conf`, host keys, encrypted credentials, `vendor`: private npm packages as tarballs), `verify`, `deploy`, `node` |
 | `apps/desktop` | customer UI | `commands` (only interface to the web view), `overview` (project view), `deployment` (apply settings, upload), `keychain` (OS keychain), `files` (file list), `site` (rebuild, development mode, build steps), `preview` + `router.php`, `error` (`CommandError` with `code` and `detail` for the UI), `update` (check `latest.json`, install via the Tauri updater), `tools` (locating PHP/rclone: `WM_PHP`/`WM_RCLONE`, then the bundled `wm-php`/`wm-rclone`, then the `PATH`); `lib` accepts packages by double-click, second app start and drag and drop |
-| `apps/desktop/ui` | web view | TypeScript + Vite, no framework: `api` (typed commands and events: upload/build lines and progress, `server-status`), `components/progress` (step, bar, details, cancel), `store`, `router` (hash routes per website and section), `views/` (overview, publish, versions, edit with file tree, settings, log, program with updates), `i18n/` (German/English, error codes) |
+| `apps/desktop/ui` | web view | TypeScript + Vite, no framework: `api` (typed commands and events: upload/build lines and progress, `server-status`), `components/progress` (step, bar, details, cancel), `store`, `router` (hash routes per website and section), `views/` (overview, publish, versions, titles and descriptions, edit with file tree, settings, log, program with updates), `components/metaChoices` (keep or replace changed metadata after a package update), `i18n/` (German/English, error codes) |
 
 ## 5. Flows
 
@@ -148,6 +148,13 @@ server are stopped, then the app restarts. Development builds open the release p
 The release workflow signs the update files with the update key (repository secrets) and writes
 `latest.json`.
 
+**Titles and descriptions:** the form shows `project/site.meta.json` of the current version (site
+and the pages the agency listed) and writes each field on its own when it is left (`meta::set`:
+check, change one key, write via temporary file); a hint offers the rebuild that makes it visible.
+When a newer package arrives and the previous version's file was changed by the customer
+(`locally_changed`), `meta::differences` lists the differing fields and the window asks per field
+whether the customer's value is kept (`meta::apply` on the new version).
+
 **Restore:** an earlier version becomes current again and is then uploaded like any version; the
 question about the newer version on the server is expected here.
 
@@ -184,6 +191,7 @@ The trust boundary is the package file: everything in it is untrusted until veri
 | publisher binding | app data folder `trust.json` | project name → public key |
 | Node.js runtimes | app cache folder `node/node-v<version>-<os>-<arch>/` | one folder per version; only versions of current project versions are kept |
 | previous build | version `.runtime/dist-before-build/` | `dist/` before the last rebuild |
+| metadata | version `project/site.meta.json` | titles, descriptions, preview images; edited by the customer, see `docs/formats/site-meta.md` |
 | version file | website root on the server | `.website-manager.json`: name, version, `created` |
 | signing key | agency computer only | `signing.key` (0600), `signing.pub` |
 | update key | repository secrets, offline backup | private key and password for signing updates; public key in `tauri.conf.json` |

@@ -10,6 +10,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 use wm_core::credentials::{self, CREDENTIALS_FILE};
+use wm_core::meta;
 use wm_core::projects::{ProjectSettings, ProjectStore};
 
 use crate::deployment::{self, UploadRequest, UploadResult};
@@ -154,6 +155,9 @@ pub struct OpenResult {
     pub previous_version: Option<String>,
     /// Files of the previous version the customer had changed; the previous version is kept.
     pub locally_changed: Vec<String>,
+    /// Metadata fields that differ from the customer's changes in the previous version; the
+    /// window asks which value applies.
+    pub meta_differences: Vec<meta::Difference>,
 }
 
 fn open_path(app: &AppHandle, state: &AppState, path: &Path) -> Result<OpenResult, String> {
@@ -179,11 +183,29 @@ fn open_path(app: &AppHandle, state: &AppState, path: &Path) -> Result<OpenResul
         "package ok: {name} {} ({:?})",
         imported.package.manifest.version, imported.decision
     ));
+    // The customer had edited the metadata of the previous version: compare with the new one.
+    let meta_differences = match &imported.previous {
+        Some(previous)
+            if imported
+                .locally_changed
+                .iter()
+                .any(|file| file == meta::META_FILE) =>
+        {
+            meta::differences(&store.version_dir(&name, previous), &imported.folder).unwrap_or_else(
+                |error| {
+                    state.log(format!("metadata not compared: {error}"));
+                    Vec::new()
+                },
+            )
+        }
+        _ => Vec::new(),
+    };
     Ok(OpenResult {
         overview: overview_of(app, &name)?,
         first_use: imported.decision == wm_core::trust::TrustDecision::FirstUse,
         previous_version: imported.previous,
         locally_changed: imported.locally_changed,
+        meta_differences,
     })
 }
 
@@ -527,6 +549,46 @@ pub fn open_website(app: AppHandle, name: String) -> Result<(), CommandError> {
     app.opener()
         .open_url(url, None::<&str>)
         .map_err(|e| CommandError::from(e.to_string()))
+}
+
+fn meta_error(error: meta::MetaError) -> CommandError {
+    CommandError::from(match error {
+        meta::MetaError::TooLong { field, max } => format!("code:meta-too-long {field} {max}"),
+        meta::MetaError::ImageMissing(image) => format!("code:meta-image-missing {image}"),
+        meta::MetaError::Invalid(detail) => format!("code:meta-invalid {detail}"),
+        meta::MetaError::UnknownPage(page) => format!("code:meta-invalid unknown page {page}"),
+        meta::MetaError::Io(error) => error.to_string(),
+    })
+}
+
+/// Metadata of the current version (`None` if the website has none).
+#[tauri::command]
+pub fn read_meta(app: AppHandle, name: String) -> Result<Option<meta::SiteMeta>, CommandError> {
+    let store = store(&app)?;
+    let record = store.load(&name).map_err(|e| e.to_string())?;
+    meta::read(&store.version_dir(&name, &record.current)).map_err(meta_error)
+}
+
+/// Changes metadata fields of the current version (one field each); effective after a rebuild.
+#[tauri::command]
+pub fn set_meta(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    name: String,
+    changes: Vec<meta::Change>,
+) -> Result<Option<meta::SiteMeta>, CommandError> {
+    let store = store(&app)?;
+    let record = store.load(&name).map_err(|e| e.to_string())?;
+    let folder = store.version_dir(&name, &record.current);
+    meta::apply(&folder, &changes).map_err(meta_error)?;
+    for change in &changes {
+        state.log(format!(
+            "metadata changed: {} {:?}",
+            change.page.as_deref().unwrap_or("site"),
+            change.field
+        ));
+    }
+    meta::read(&folder).map_err(meta_error)
 }
 
 /// Version of the running app.

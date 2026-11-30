@@ -11,6 +11,7 @@ const SECTION_ITEMS: { section: Section; label: TextKey; iconName: IconName }[] 
   { section: "overview", label: "navOverview", iconName: "dashboard" },
   { section: "publish", label: "navPublish", iconName: "cloudUpload" },
   { section: "versions", label: "navVersions", iconName: "history" },
+  { section: "meta", label: "navMeta", iconName: "fileText" },
   { section: "edit", label: "navEdit", iconName: "edit" },
   { section: "settings", label: "navSettings", iconName: "settings" },
 ];
@@ -55,7 +56,7 @@ export function renderSidebar(): HTMLElement {
           h(
             "ul",
             {},
-            SECTION_ITEMS.map((item) =>
+            SECTION_ITEMS.filter((item) => item.section !== "meta" || state.project?.hasMeta).map((item) =>
               h(
                 "li",
                 {},

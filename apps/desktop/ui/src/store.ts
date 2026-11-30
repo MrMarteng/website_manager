@@ -1,8 +1,8 @@
 // One application state; views read it and re-render after `update`.
 import type { Overview, ProjectListItem, ServerStatus, UpdateInfo } from "./types";
 
-export type Section = "overview" | "publish" | "versions" | "edit" | "settings";
-export const SECTIONS: Section[] = ["overview", "publish", "versions", "edit", "settings"];
+export type Section = "overview" | "publish" | "versions" | "meta" | "edit" | "settings";
+export const SECTIONS: Section[] = ["overview", "publish", "versions", "meta", "edit", "settings"];
 
 export interface Notice {
   message: string;
@@ -23,6 +23,8 @@ export interface State {
   version: string;
   /** Newer release, if the last check found one. */
   update: UpdateInfo | null;
+  /** Websites whose metadata changed since the last rebuild. */
+  metaUnbuilt: Set<string>;
 }
 
 type Listener = (state: State) => void;
@@ -38,6 +40,7 @@ export const state: State = {
   busy: new Set(),
   version: "",
   update: null,
+  metaUnbuilt: new Set(),
 };
 
 export function subscribe(listener: Listener): () => void {

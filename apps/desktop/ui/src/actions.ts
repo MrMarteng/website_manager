@@ -1,5 +1,6 @@
 // Actions shared by several views. They update the store; views re-render from it.
 import { api, toApiError } from "./api";
+import { chooseMeta } from "./components/metaChoices";
 import { toast } from "./components/toast";
 import { errorText, t } from "./i18n";
 import { navigate } from "./router";
@@ -41,7 +42,7 @@ export function setOverview(overview: Overview): void {
   update({ project: overview });
 }
 
-function handleOpened(result: OpenResult | null | undefined): void {
+async function handleOpened(result: OpenResult | null | undefined): Promise<void> {
   if (!result) return;
   let message = t("reopened");
   if (result.firstUse) message = t("firstUse");
@@ -49,11 +50,24 @@ function handleOpened(result: OpenResult | null | undefined): void {
   update({ project: result.overview, notice: { message, changed: result.locallyChanged } });
   void refreshProjects();
   navigate({ kind: "site", name: result.overview.name, section: "overview" });
+  if (result.metaDifferences.length) await carryOverMeta(result.overview.name, result);
+}
+
+/** The customer had changed metadata: ask which values the new version keeps. */
+async function carryOverMeta(name: string, result: OpenResult): Promise<void> {
+  const changes = await chooseMeta(result.metaDifferences);
+  if (!changes.length) return;
+  const written = await attempt(() => api.setMeta(name, changes));
+  if (written === undefined) return;
+  const unbuilt = new Set(state.metaUnbuilt);
+  unbuilt.add(name);
+  update({ metaUnbuilt: unbuilt });
+  toast(t("metaCarried", { count: changes.length }));
 }
 
 export async function pickPackage(): Promise<void> {
   const result = await whileBusy("open", () => attempt(() => api.pickPackage()));
-  handleOpened(result);
+  await handleOpened(result);
 }
 
 /** Opens packages handed over by double-click, second app start or drag and drop. */
@@ -61,7 +75,7 @@ export async function openPending(): Promise<void> {
   for (;;) {
     const result = await attempt(() => api.takePendingOpen());
     if (!result) return;
-    handleOpened(result);
+    await handleOpened(result);
   }
 }
 

@@ -39,7 +39,7 @@ The app's user interface is available in German and English.
 | `crates/deploy` | `teleschirm-deploy`: reads `deploy.conf`, plans and runs the upload with rclone |
 | `crates/cli` | Program `website-manager`: `keygen`, `pack`, `verify`, `deploy`, `node` |
 | `apps/desktop` | Tauri app (Rust + UI in TypeScript with Vite, German/English) |
-| `docs/formats` | Specification of `.tsweb`, manifest, `website-manager.config.json`, `deploy.conf` |
+| `docs/formats` | Specification of `.tsweb`, manifest, `website-manager.config.json`, `deploy.conf`, `site.meta.json` |
 
 ## Development
 

@@ -56,6 +56,8 @@ export interface Overview {
   hasCompliance: boolean;
   hasSources: boolean;
   canBuild: boolean;
+  /** The website has editable metadata (`project/site.meta.json`). */
+  hasMeta: boolean;
   lastUpload: LastUpload | null;
 }
 
@@ -64,6 +66,8 @@ export interface OpenResult {
   firstUse: boolean;
   previousVersion: string | null;
   locallyChanged: string[];
+  /** Metadata fields where the customer's previous values differ from the new package. */
+  metaDifferences: MetaDifference[];
 }
 
 export interface ProjectListItem {
@@ -134,6 +138,39 @@ export interface BuildProgress {
   step: BuildStep;
   current: number | null;
   total: number | null;
+}
+
+export type MetaField = "title" | "description" | "image";
+
+/** Values of the whole site (`page` null) or of one page. */
+export interface MetaEntry {
+  page: string | null;
+  label: string;
+  title: string | null;
+  description: string | null;
+  image: string | null;
+}
+
+/** `project/site.meta.json` for the form. */
+export interface SiteMeta {
+  entries: MetaEntry[];
+  /** Images in project/public that can be chosen as preview image. */
+  images: string[];
+}
+
+/** One field to change; `value` null or empty removes it. */
+export interface MetaChange {
+  page: string | null;
+  field: MetaField;
+  value: string | null;
+}
+
+export interface MetaDifference {
+  page: string | null;
+  label: string;
+  field: MetaField;
+  mine: string | null;
+  theirs: string | null;
 }
 
 /** A newer release (`UpdateInfo` in Rust). */

@@ -5,12 +5,14 @@ import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import type {
   BuildProgress,
   CommandError,
+  MetaChange,
   FileEntry,
   OpenResult,
   Overview,
   ProjectListItem,
   ProjectSettings,
   ServerStatus,
+  SiteMeta,
   UpdateDownload,
   UpdateInfo,
   UploadProgress,
@@ -86,6 +88,9 @@ export const api = {
   /** Stops the running rebuild/development mode start or upload; that call then fails with `cancelled`. */
   cancelTask: (task: "build" | "upload") => call<void>("cancel_task", { task }),
   appVersion: () => call<string>("app_version"),
+  readMeta: (name: string) => call<SiteMeta | null>("read_meta", { name }),
+  /** Writes the fields and returns the updated metadata. */
+  setMeta: (name: string, changes: MetaChange[]) => call<SiteMeta | null>("set_meta", { name, changes }),
   checkUpdate: () => call<UpdateInfo | null>("check_update"),
   /** Downloads and installs the update; the app restarts afterwards. */
   installUpdate: () => call<void>("install_update"),
