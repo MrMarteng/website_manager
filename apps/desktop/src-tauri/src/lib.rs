@@ -140,6 +140,8 @@ pub fn run() {
             commands::export_log,
             commands::cancel_task,
             commands::app_version,
+            commands::read_meta,
+            commands::set_meta,
             commands::check_update,
             commands::install_update,
             commands::open_release_page,

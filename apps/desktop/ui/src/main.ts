@@ -11,6 +11,7 @@ import { renderEdit, listenToBuildLines } from "./views/edit";
 import { renderEmpty } from "./views/empty";
 import { renderHeader } from "./views/header";
 import { renderLog } from "./views/log";
+import { renderMeta } from "./views/meta";
 import { checkForUpdates, listenToUpdateProgress, renderApp, updateCheckEnabled } from "./views/app";
 import { renderOverview } from "./views/overview";
 import { listenToUploadLines, renderPublish } from "./views/publish";
@@ -22,6 +23,7 @@ const SECTION_TITLES: Record<Section, TextKey> = {
   overview: "navOverview",
   publish: "navPublish",
   versions: "navVersions",
+  meta: "navMeta",
   edit: "navEdit",
   settings: "navSettings",
 };
@@ -38,6 +40,7 @@ function renderMain(): HTMLElement {
     overview: renderOverview,
     publish: renderPublish,
     versions: renderVersions,
+    meta: renderMeta,
     edit: renderEdit,
     settings: renderSettings,
   }[section](project);

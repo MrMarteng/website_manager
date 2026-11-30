@@ -281,3 +281,19 @@ body.dragging::after {
 .release-notes h3 { margin: 10px 0 4px; font-size: 13px; }
 .release-notes p, .release-notes ul { margin: 4px 0 8px; }
 .release-notes ul { padding-left: 18px; }
+
+/* Titles and descriptions */
+.meta-fields { display: grid; gap: 14px; margin-top: 12px; }
+.meta-field { display: grid; gap: 4px; }
+.meta-label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; font-weight: 600; }
+.meta-input { width: 100%; }
+textarea.meta-input { resize: vertical; font: inherit; }
+.counter { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.counter.over { color: var(--warn); }
+.field-status { min-height: 1em; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.field-status.ok { color: var(--ok); }
+.field-status.error { color: var(--danger); }
+.meta-page > summary { cursor: pointer; }
+.dialog.wide { max-width: 640px; }
+.meta-choices { display: grid; gap: 12px; max-height: 50vh; overflow: auto; margin: 12px 0; }
+.meta-choice legend { font-weight: 600; font-size: 13px; padding: 0 0 4px; }

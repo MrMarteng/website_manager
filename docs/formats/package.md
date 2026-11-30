@@ -7,7 +7,7 @@ A package is a ZIP archive:
 | `manifest.json` | yes | description and checksums (below) |
 | `manifest.sig` | yes | line 1: Ed25519 public key (Base64), line 2: signature of the exact bytes of `manifest.json` (Base64) |
 | `dist/…` | yes | the built website; shown in the preview and uploaded |
-| `project/…` | no | sources for rebuilding and development mode; `project/vendor/*.tgz` holds packages from private npm registries |
+| `project/…` | no | sources for rebuilding and development mode; `project/vendor/*.tgz` holds packages from private npm registries; `project/site.meta.json` holds the editable metadata ([site-meta.md](site-meta.md)) |
 | `deploy.conf` | no | upload rules ([deploy-conf.md](deploy-conf.md)), without paths of the publisher's computer |
 | `known_hosts` | no | the server's SSH host keys in OpenSSH format; `deploy.conf` refers to it with `known_hosts_file = known_hosts` |
 | `credentials.enc` | no | encrypted credentials (below); first delivery only |

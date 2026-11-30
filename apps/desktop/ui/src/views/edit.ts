@@ -150,11 +150,15 @@ async function loadFiles(project: Overview, container: HTMLElement): Promise<voi
   renderFiles(project, container);
 }
 
-async function rebuild(project: Overview): Promise<void> {
+/** Rebuilds the website from its sources (also started from the metadata form). */
+export async function rebuild(project: Overview): Promise<void> {
   const overview = await withProgress(project, "build", () => api.buildSite(project.name));
   if (!overview) return;
   files.delete(project.name);
   resetPublish(project.name);
+  const unbuilt = new Set(state.metaUnbuilt);
+  unbuilt.delete(project.name);
+  update({ metaUnbuilt: unbuilt });
   setOverview(overview);
   toast(t("buildDone"));
 }

@@ -5,6 +5,15 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- "Titles & descriptions": customers edit the title, description and preview image of the whole
+  website and of each page the agency listed in `project/site.meta.json`; each field is saved on
+  its own, with the length search engines show and a button to rebuild. Format:
+  `docs/formats/site-meta.md`.
+- When a new package arrives and the customer had changed these values, the app asks per field
+  whether to keep the customer's value or take the agency's.
+
 ## [0.8.0] - 2026-11-28
 
 Updates install in the app on all systems, including macOS and the Debian package.

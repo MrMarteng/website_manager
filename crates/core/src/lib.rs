@@ -6,6 +6,7 @@ pub mod credentials;
 pub mod error;
 pub mod hashing;
 pub mod manifest;
+pub mod meta;
 pub mod projects;
 pub mod runtime;
 pub mod secrets;

@@ -3,7 +3,7 @@
 import { emit } from "@tauri-apps/api/event";
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 
-import type { BuildProgress, FileEntry, Overview, UploadProgress } from "./types";
+import type { BuildProgress, FileEntry, MetaChange, Overview, SiteMeta, UploadProgress } from "./types";
 
 const overview: Overview = {
   name: "cafe-glueckseelig",
@@ -38,6 +38,7 @@ const overview: Overview = {
   hasCompliance: true,
   hasSources: true,
   canBuild: true,
+  hasMeta: true,
   lastUpload: {
     version: "2026.11.27",
     created: "2026-11-27T14:00:21Z",
@@ -59,6 +60,16 @@ const files: FileEntry[] = [
 ];
 
 let preview: string | null = null;
+
+const meta: SiteMeta = {
+  entries: [
+    { page: null, label: "", title: "Café Glückseelig – Kaffee & Kuchen in Stuttgart", description: "Hausgemachte Kuchen, fair gehandelter Kaffee und ein Mittagstisch mitten in Stuttgart-Ost.", image: "images/og-cafe.jpg" },
+    { page: "/", label: "Startseite", title: null, description: null, image: null },
+    { page: "/speisekarte/", label: "Speisekarte", title: "Speisekarte – Café Glückseelig", description: "Kuchen, Frühstück und Mittagstisch: unsere aktuelle Karte mit Preisen.", image: null },
+    { page: "/impressum/", label: "Impressum", title: "Impressum", description: null, image: null },
+  ],
+  images: ["images/og-cafe.jpg", "images/torte.webp", "logo.png"],
+};
 
 let cancelled = false;
 const CANCELLED = { code: "cancelled", detail: "" };
@@ -152,6 +163,16 @@ mockIPC((command, args) => {
             }),
           ),
       );
+    case "read_meta":
+      return wait(200).then(() => meta);
+    case "set_meta": {
+      const { changes } = args as { changes: MetaChange[] };
+      for (const change of changes) {
+        const entry = meta.entries.find((item) => item.page === change.page);
+        if (entry) entry[change.field] = change.value;
+      }
+      return wait(150).then(() => meta);
+    }
     case "app_version":
       return "0.6.0";
     case "check_update":

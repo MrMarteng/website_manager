@@ -11,6 +11,8 @@ import type { Overview } from "./types";
 import { buildTree } from "./views/edit";
 import { nextStep } from "./views/overview";
 import { renderNotes } from "./views/app";
+import { keptChanges } from "./components/metaChoices";
+import { counterText } from "./views/meta";
 import { buildProgressView, uploadProgressView } from "./progressText";
 import { cancelProgress, failProgress, hasEnded, progressView, renderProgress, resetProgress, setProgress } from "./components/progress";
 import type { TransferStats } from "./types";
@@ -89,6 +91,7 @@ describe("next step", () => {
     hasCompliance: false,
     hasSources: false,
     canBuild: false,
+    hasMeta: false,
     lastUpload: null,
   };
 
@@ -193,5 +196,25 @@ describe("release notes", () => {
     const items = [...notes.querySelectorAll("li")].map((li) => li.textContent);
     expect(items).toEqual(["Online update: the app updates itself.", "<img src=x onerror=alert(1)>", "One fix."]);
     expect(notes.querySelector("img")).toBeNull();
+  });
+});
+
+describe("metadata", () => {
+  it("counts characters against the recommended length", () => {
+    expect(counterText(12, 60)).toEqual({ text: "12 / 60", over: false });
+    expect(counterText(61, 60).over).toBe(true);
+  });
+
+  it("restores the customer's values only for fields marked keep", () => {
+    const differences = [
+      { page: null, label: "", field: "title" as const, mine: "Mein Titel", theirs: "Neu" },
+      { page: "/", label: "Start", field: "description" as const, mine: null, theirs: "Neu" },
+      { page: "/", label: "Start", field: "image" as const, mine: "a.jpg", theirs: "b.jpg" },
+    ];
+    expect(keptChanges(differences, [true, true, false])).toEqual([
+      { page: null, field: "title", value: "Mein Titel" },
+      { page: "/", field: "description", value: null },
+    ]);
+    expect(keptChanges(differences, [false, false, false])).toEqual([]);
   });
 });
