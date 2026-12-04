@@ -6231,7 +6231,7 @@ dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
  "flate2",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "globset",
  "hex",
  "serde",
