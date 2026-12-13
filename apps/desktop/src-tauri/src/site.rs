@@ -714,7 +714,7 @@ mod tests {
         let lockfile = dir.path().join("package-lock.json");
         fs::write(
             &lockfile,
-            r#"{"packages":{"node_modules/@x/cms":{"version":"0.3.1","resolved":"https://git.nas.local/npm/@x/cms/-/cms-0.3.1.tgz"}}}"#,
+            r#"{"packages":{"node_modules/@x/cms":{"version":"0.3.1","resolved":"https://registry.example.com/npm/@x/cms/-/cms-0.3.1.tgz"}}}"#,
         )
         .unwrap();
         let error = refuse_private_packages(&lockfile).unwrap_err();

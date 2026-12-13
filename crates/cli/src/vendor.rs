@@ -117,7 +117,7 @@ mod tests {
                 },
                 "node_modules/@teleschirm/astro-cms": {
                     "version": "0.3.1",
-                    "resolved": "https://git.nas.local/api/packages/teleschirm/npm/@teleschirm/astro-cms/-/0.3.1/astro-cms-0.3.1.tgz",
+                    "resolved": "https://registry.example.com/api/packages/teleschirm/npm/@teleschirm/astro-cms/-/0.3.1/astro-cms-0.3.1.tgz",
                     "integrity": "sha512-b"
                 },
                 "node_modules/a/node_modules/@x/y": {
