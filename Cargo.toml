@@ -6,7 +6,7 @@ members = ["crates/core", "crates/deploy", "crates/cli", "apps/desktop/src-tauri
 version = "0.8.0"
 edition = "2024"
 license = "Apache-2.0"
-repository = "https://git.nas.local/teleschirm/website-manager"
+repository = "https://github.com/MrMarteng/website_manager"
 rust-version = "1.85"
 
 [workspace.dependencies]
